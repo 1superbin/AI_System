@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lbb.platform.mapper.QuestionMapper">
+
+    <resultMap id="detailQuestionMap" type="com.lbb.platform.entity.Question">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="type" property="type" />
+        <result column="difficulty" property="difficulty" />
+        <result column="analysis" property="analysis" />
+        <result column="paper_score" property="paperScore" /> <association property="answer" javaType="com.lbb.platform.entity.QuestionAnswer">
+        <id column="qas_id" property="id" />
+        <result column="answer" property="answer" />
+        <result column="keywords" property="keywords" />
+        <result column="qas_create_time" property="createTime" />
+        <result column="qas_update_time" property="updateTime" />
+        <result column="question_id" property="questionId" />
+    </association>
+
+        <collection property="choices" ofType="com.lbb.platform.entity.QuestionChoice" notNullColumn="qcs_id">
+            <id column="qcs_id" property="id" />
+            <result column="content" property="content" />
+            <result column="is_correct" property="isCorrect" />
+            <result column="sort" property="sort" />
+            <result column="qcs_question_id" property="questionId" />
+            <result column="qcs_create_time" property="createTime" />
+            <result column="qcs_update_time" property="updateTime" />
+        </collection>
+    </resultMap>
+
+    <select id="customQueryQuestionListByPaperId" resultMap="detailQuestionMap">
+        SELECT
+        qs.*,
+        qas.id AS qas_id,
+        qas.question_id,
+        qas.answer,
+        qas.keywords,
+        qas.create_time AS qas_create_time,
+        qas.update_time AS qas_update_time,
+        qcs.id AS qcs_id,
+        qcs.question_id AS qcs_question_id,
+        qcs.content,
+        qcs.is_correct,
+        qcs.sort,
+        qcs.create_time AS qcs_create_time,
+        qcs.update_time AS qcs_update_time,
+        pq.score AS paper_score
+        FROM paper_question pq
+        JOIN questions qs ON pq.question_id = qs.id
+        JOIN question_answers qas ON qs.id = qas.question_id
+        LEFT JOIN question_choices qcs ON qs.id = qcs.question_id AND qcs.is_deleted = 0
+        WHERE pq.is_deleted = 0
+        AND qs.is_deleted = 0
+        AND qas.is_deleted = 0
+        AND pq.paper_id = #{paperId}
+        ORDER BY qcs.sort ASC
+    </select>
+
+</mapper>

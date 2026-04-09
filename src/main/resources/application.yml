@@ -1,0 +1,53 @@
+server:
+  port:8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://localhost:3306/ai_system?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2b8
+    username: root
+    password: '000000'
+    hikari:
+      connection-test-query: SELECT 1 # 自动检测连接
+      connection-timeout: 60000 #数据库连接超时时间,默认30秒
+      idle-timeout: 500000 #空闲连接存活最大时间，默认600000（10分钟）
+      max-lifetime: 540000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
+      maximum-pool-size: 12 #连接池最大连接数，默认是10
+      minimum-idle: 10 #最小空闲连接数量
+      pool-name: SPHHikariPool # 连接池名称
+  data:
+    redis:
+      host: 192.168.117.50
+      port: 6379
+  ai:
+    openai:
+      api-key: sk-42c7a916107c4aa4a90067e57fec6d39
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      connection-timeout: 180s
+      read-timeout: 180s
+      chat:
+        options:
+          model: qwen3.5-flash
+          temperature: 0.2
+          max-tokens: 1200
+
+
+#用于打印框架生成的sql语句，便于调试
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: isDeleted
+minio:
+  endpoint: http://192.168.117.50:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket-name: learnsystembucket
